@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sammlung – Historische Messgeräte &amp; Oszilloskope</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #1b1f27;
+      --surface-2: #242a35;
+      --text: #eef1f6;
+      --muted: #a4b0c2;
+      --accent: #4ea1ff;
+      --border: #2f3746;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.75rem;
+    }
+
+    input, select, button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--surface-2);
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .stats {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .card-body {
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    dialog {
+      max-width: 720px;
+      width: calc(100% - 2rem);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-content {
+      padding: 1.25rem;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: var(--bg);
+      display: block;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sammlung – Historische Messgeräte &amp; Oszilloskope</h1>
+    <p class="subtitle">Privatkatalog (ralf-beeb/sammlung) · 1930er–2000er Jahre</p>
+  </header>
+
+  <section class="controls" aria-label="Filter und Suche">
+    <input id="searchInput" type="search" placeholder="Suche nach Typ, Hersteller, Jahr oder Beschreibung…" />
+    <select id="categoryFilter" aria-label="Kategorie filtern">
+      <option value="">Alle Kategorien</option>
+    </select>
+    <button id="resetBtn" type="button">Zurücksetzen</button>
+  </section>
+
+  <div id="stats" class="stats"></div>
+
+  <main id="catalogGrid" class="grid"></main>
+
+  <dialog id="detailDialog">
+    <img id="modalImg" class="modal-img" alt="" />
+    <div class="modal-content">
+      <div class="modal-head">
+        <div>
+          <div id="modalMeta" class="meta"></div>
+          <h2 id="modalTitle" class="title"></h2>
+        </div>
+        <button id="closeModalBtn" type="button">Schließen</button>
+      </div>
+      <p id="modalDesc" class="desc"></p>
+    </div>
+  </dialog>
+
+  <script>
+    const ITEMS = [
+      {
+        id: "highscreen-doppelnetzteil",
+        manufacturer: "Deutsche Kleinserie / Highscreen",
+        type: "Doppel-Labornetzgerät (0–30 V / 2× 1 A)",
+        year: "ca. 1970er Jahre",
+        category: "Stromversorgung",
+        image: "images/highscreen-netzteil.jpg",
+        description: "Symmetrisches Doppel-Labornetzgerät (+/0 und 0/-) mit zwei Analog-Amperemetern, 10-Gang-Wendelpotentiometer mit Ziffernanzeige und umschaltbaren Bereichen (20 V / 30 V)."
+      },
+      {
+        id: "oszi-40-sammlung",
+        manufacturer: "TPW Thalheim / RFT (DDR)",
+        type: "Miniatur-Oszillograf „Oszi 40“ (8-teilige Sammlung)",
+        year: "ca. 1960er / 1970er Jahre",
+        category: "Oszilloskope",
+        image: "images/oszi-40-reihe.jpg",
+        description: "Acht originale DDR-Miniatur-Oszillografen mit runder Kathodenstrahlröhre, Bananenbuchsen für Eingang und Fremdsynchronisation sowie sichtbaren Varianten in Knöpfen und Gehäusen."
+      },
+      {
+        id: "rohde-schwarz-nwu",
+        manufacturer: "Dr. Rohde & Dr. Schwarz, München 9",
+        type: "NWU – Netzanschlußgerät mit Gleichstromheizung",
+        year: "ca. 1930er / frühe 1940er Jahre",
+        category: "Stromversorgung",
+        image: "images/rs-nwu.jpg",
+        description: "Frühes Universal-Netzanschlussgerät mit umschaltbarer Gleich- und Wechselstromheizung, Gittervorspannungen (-14 V / -70 V), Anodenspannungen (0…140 V, +70 V, +210 V) und rundem Analog-Voltmeter."
+      },
+      {
+        id: "wavetek-2002",
+        manufacturer: "Wavetek Indiana Inc.",
+        type: "Model 2002 – Sweep Generator",
+        year: "ca. 1970er / frühe 1980er Jahre",
+        category: "Signalgeneratoren",
+        image: "images/wavetek-2002.jpg",
+        description: "HF-Wobbelgenerator mit vier Frequenzbändern (bis ca. 2,5 GHz), Harmonic Markers (1/10/50/100 MHz), DEMOD in, X/Y-Ausgängen und Ausgangspegelsteller (+10 bis -60 dBm)."
+      },
+      {
+        id: "philips-gm-2886",
+        manufacturer: "Philips",
+        type: "GM 2886 – FM-Frequenzmodulator / Wobbelzusatz",
+        year: "ca. 1950er Jahre",
+        category: "Signalgeneratoren",
+        image: "images/philips-gm2886.jpg",
+        description: "Klassischer Wobbelzusatz im Hammerschlaggehäuse mit schwarzer Frontplatte und Frequenzhub-Skala (-25 bis +25 kc/s)."
+      },
+      {
+        id: "hp-5245l-5253b",
+        manufacturer: "Hewlett-Packard",
+        type: "5245L Electronic Counter (mit Plug-In 5253B)",
+        year: "ca. 1960er Jahre",
+        category: "Frequenzzähler",
+        image: "images/hp-5245l.jpg",
+        description: "Universal-Frequenzzähler mit dem Frequency Converter Plug-In 5253B (50–500 MHz), umschaltbarer Zeitbasis und analogem Tuning-Meter."
+      },
+      {
+        id: "volksempfaenger-bakelit",
+        manufacturer: "Deutsche Rundfunkindustrie",
+        type: "Historischer Kleinempfänger (Bakelit, marmoriert)",
+        year: "ca. 1930er Jahre",
+        category: "Rundfunktechnik",
+        image: "images/bakelit-empfaenger.jpg",
+        description: "Quadratisches Röhrenradio im marmorierten Bakelitgehäuse mit runder Lautsprecherbespannung und zwei Drehknöpfen."
+      },
+      {
+        id: "herfurth-proportionalzaehler",
+        manufacturer: "Herfurth GmbH, Hamburg",
+        type: "Gasdurchfluss-Proportionalzähler / Kontaminationsmonitor",
+        year: "ca. 1960er / 1970er Jahre",
+        category: "Strahlungsmesstechnik",
+        image: "images/herfurth-monitor.jpg",
+        description: "Strahlungsmessgerät mit Gasversorgung, Betriebsarten α, α+β und G.M., 6-stufigem Messbereich (1× bis 10^5), akustischer Anzeige und externer Zählsonde."
+      },
+      {
+        id: "fh-fht-111a",
+        manufacturer: "Frieseke & Hoepfner, Erlangen",
+        type: "FHT 111A Ratemeter / α-β-Monitor",
+        year: "ca. 1960er / 1970er Jahre",
+        category: "Strahlungsmesstechnik",
+        image: "images/fht-111a.jpg",
+        description: "Kompaktes Labor-Ratemeter mit umschaltbarer Dämpfung (2–25 s), Grenzwertsteller (% v. E.) und Hochspannungswahl für β/GM, α, α+β und α-Luft."
+      }
+    ];
+
+    const grid = document.getElementById("catalogGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const resetBtn = document.getElementById("resetBtn");
+    const stats = document.getElementById("stats");
+    const dialog = document.getElementById("detailDialog");
+    const modalImg = document.getElementById("modalImg");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    const categories = [...new Set(ITEMS.map((i) => i.category))].sort();
+    for (const cat of categories) {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      categoryFilter.appendChild(opt);
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+
+      const filtered = ITEMS.filter((item) => {
+        const matchesCat = !cat || item.category === cat
