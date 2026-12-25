@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messgeräte-Museum – Historische Elektrische Mess- &amp; Labortechnik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brass: {
+              400: '#d4a359',
+              500: '#b8863b',
+              600: '#9a6d2b',
+              100: '#f7efe1',
+              50: '#fcf8f2',
+            },
+            slatex: {
+              900: '#161a1d',
+              800: '#21262b',
+              700: '#323941',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .modal-backdrop { backdrop-filter: blur(4px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#f4f3ef] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Kopfbereich / Header -->
+  <header class="bg-slatex-900 text-stone-100 border-b-4 border-brass-500 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-brass-400 text-xs uppercase tracking-widest font-semibold mb-2">
+            <span class="w-2 h-2 rounded-full bg-brass-400"></span>
+            Private Sammlung • 1930er – 2000er Jahre
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            Messgeräte-Museum
+          </h1>
+          <p class="mt-1.5 text-stone-300 text-sm sm:text-base max-w-2xl">
+            Historische Elektrische Mess- &amp; Labortechnik – Von Bakelit-Zeigerinstrumenten und frühen Röhren-Oszilloskopen bis zur Nixie-Anzeige und Strahlungsmesstechnik.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start md:self-center bg-slatex-800 border border-slatex-700 rounded-xl px-5 py-3 shadow-inner">
+          <div class="text-right">
+            <div class="text-2xl sm:text-3xl font-bold text-brass-400 leading-none" id="totalCountBadge">74</div>
+            <div class="text-[11px] uppercase tracking-wider text-stone-400 mt-1">Katalog-Einträge (84+ Geräte)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Such- und Filterleiste -->
+  <section class="sticky top-0 z-30 bg-[#f4f3ef]/95 backdrop-blur-md border-b border-stone-300/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-xl">
+          <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Suche nach Name, Hersteller, Baujahr, Kategorie oder Beschreibung…"
+            class="w-full pl-11 pr-10 py-2.5 bg-white border border-stone-300 rounded-xl text-sm text-slate-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-brass-500/60 focus:border-brass-500 transition shadow-sm"
+          />
+          <button
+            id="clearSearchBtn"
+            title="Suche löschen"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-slate-700 p-1 rounded-full"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="text-xs sm:text-sm text-stone-600 font-medium whitespace-nowrap">
+          Zeige <span id="visibleCount" class="font-bold text-slatex-900">74</span> von <span id="totalCountText" class="font-bold text-slatex-900">74</span> Einträgen
+        </div>
+      </div>
+
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+  </section>
+
+  <!-- Hauptbereich: Karten-Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="exhibitGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+    <div id="emptyState" class="hidden text-center py-20 px-4 bg-white rounded-2xl border border-stone-200 shadow-sm">
+      <svg class="w-12 h-12 mx-auto text-stone-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+      <h3 class="text-lg font-semibold text-slatex-900">Keine Exponate gefunden</h3>
+      <p class="text-sm text-stone-500 mt-1">Versuche einen anderen Suchbegriff oder wähle eine andere Kategorie.</p>
+      <button id="resetFiltersBtn" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slatex-900 text-white text-sm font-medium hover:bg-slatex-700 transition">
+        Filter zurücksetzen
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slatex-900 text-stone-400 border-t border-slatex-700 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-stone-300">
+        <span class="w-2 h-2 rounded-full bg-brass-400"></span>
+        <span><strong>Vollständiger Katalog</strong> – 74 Einzeleinträge (84+ Geräte &amp; Einschübe inkl. Sammlungsensembles).</span>
+      </div>
+      <div class="text-stone-500">
+        Historisches Messgeräte-Museum • ralf-beeb/sammlung
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail-Modal -->
+  <div
+    id="detailModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slatex-900/75 modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto transform transition-all">
+      <div class="relative bg-slatex-800 text-white p-6 rounded-t-2xl border-b-2 border-brass-500">
+        <button
+          id="closeModalBtn"
+          aria-label="Schließen"
+          class="absolute top-4 right-4 p-2 rounded-full bg-slatex-700/80 text-stone-300 hover:text-white hover:bg-slatex-700 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <span id="modalCategory" class="inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-brass-500/20 text-brass-400 border border-brass-500/40 mb-2">
+          Kategorie
+        </span>
+        <h2 id="modalTitle" class="text-2xl font-bold text-white pr-8">Gerätename</h2>
+        <p id="modalManufacturer" class="text-stone-300 text-sm mt-1">Hersteller</p>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div class="w-full h-64 rounded-xl bg-slatex-900 flex flex-col items-center justify-center border border-stone-200 relative overflow-hidden">
+          <img id="modalPhoto" class="hidden w-full h-full object-contain bg-slatex-900" alt="" />
+          <div id="modalPlaceholder" class="flex flex-col items-center justify-center">
+            <div id="modalIconContainer" class="opacity-90"></div>
+            <span class="mt-3 text-xs font-medium uppercase tracking-widest text-brass-400/90">Foto folgt</span>
+            <span id="modalImageFilename" class="mt-1 text-[11px] text-stone-400 font-mono bg-slatex-800 px-2.5 py-0.5 rounded border border-slatex-700">
+              bild_01.jpg
+            </span>
+          </div>
+          <div class="absolute bottom-3 right-3 flex items-center gap-2">
+            <label for="modalPhotoInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-600 text-slatex-900 text-xs font-semibold shadow-md transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Foto wählen
+            </label>
+            <input id="modalPhotoInput" type="file" accept="image/*" class="hidden" />
+            <button id="modalDeletePhotoBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slatex-800/90 hover:bg-red-600 text-stone-200 hover:text-white text-xs font-medium border border-slatex-600 shadow-md transition" title="Gespeichertes Foto entfernen">
+              Löschen
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-brass-50 border border-brass-100 rounded-xl p-4">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Baujahr (ca.)</div>
+            <div id="modalYear" class="text-sm font-semibold text-slatex-900 mt-0.5">-</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Seriennr. / Details</div>
+            <div id="modalSerial" class="text-sm font-semibold text-slatex-900 mt-0.5">-</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Bild-Dateiname</div>
+            <div id="modalFilenameText" class="text-sm font-mono font-semibold text-brass-600 mt-0.5">-</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-stone-500 font-semibold mb-1.5">Beschreibung &amp; Funktion</h3>
+          <p id="modalDescription" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+            Beschreibungstext…
+          </p>
+        </div>
+
+        <div class="text-xs text-stone-500 bg-stone-100 rounded-lg p-3 border border-stone-200 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-brass-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>
+            Um später das Originalfoto anzuzeigen, speichere dein Bild einfach als <strong id="modalHintFile" class="font-mono text-slatex-900">bild_01.jpg</strong> im selben Ordner wie diese Webseite (oder passe den Pfad in <code>getImageFilename()</code> an).
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      'Alle',
+      'Oszilloskope',
+      'Signalgeneratoren',
+      'HF- & Frequenzmesstechnik',
+      'Stromversorgung & Netzteile',
+      'Analoge & Digitale Messgeräte',
+      'Bauteil-Messtechnik',
+      'Strahlungsmesstechnik',
+      'Rundfunktechnik',
+      'Zubehör & Einschübe'
+    ];
+
+    const exhibits = [
+      { id: 1, name: 'DK-Meter 600 RL', manufacturer: 'Franz Küstner Nachf., Dresden', year: 'ca. 1950er Jahre', category: 'Bauteil-Messtechnik', serial: 'Nr. 59059', description: 'Dielektrometer nach Dr. Oehme mit 7-MHz-Quarz und Magischem Auge zur Reinheits- und Feuchteprüfung.' },
+      { id: 2, name: 'Kombinationsgerät -600-', manufacturer: 'Franz Küstner Nachf., Dresden', year: 'ca. 1950er Jahre', category: 'Bauteil-Messtechnik', serial: 'Nr. 59147', description: 'Zusatz- und Auswertegerät (Gitterstrom-Messverstärker & Kompensationsstufe) zum DK-Meter 600 RL.' },
+      { id: 3, name: 'Resonanz-Frequenzmesser Typ WAM (BN 4312/2)', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1953–1960er', category: 'HF- & Frequenzmesstechnik', serial: 'FNr. F 3004/20', description: 'Tragbares Präzisions-Messgerät für 30 bis 500 MHz (±0,5 %) mit großer Trommelskala und Mod.-Ausgang.' },
+      { id: 4, name: 'Frequenzmesser Typ WEN 435', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1940er / frühe 1950er', category: 'HF- & Frequenzmesstechnik', serial: 'FNr. M 424/62', description: 'Überlagerungs- und Direkt-Frequenzmesser für 10 kHz bis 30 MHz mit dB-Instrument und Kopfhörerbuchse.' },
+      { id: 5, name: 'Labornetzgerät Typ NGF (BN 95140)', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1950er Jahre', category: 'Stromversorgung & Netzteile', serial: 'FNr. M 1173/107', description: 'Röhren-Labornetzgerät für Anodenspannungen bis 300 V / 100 mA sowie Heiz- und Gittervorspannungen.' },
+      { id: 6, name: 'GM4580 Elektronischer Umschalter', manufacturer: 'Philips', year: 'ca. 1950er Jahre', category: 'Zubehör & Einschübe', serial: '-', description: 'Macht aus einem Einkanal-Oszilloskop ein Zweikanal-Gerät durch schnelles Umschalten zwischen zwei Signalen.' },
+      { id: 7, name: 'Type 585A Oszilloskop', manufacturer: 'Tektronix', year: 'ca. 1963–1969', category: 'Oszilloskope', serial: 'S/N 700981', description: 'Legendäres Röhren-Oszilloskop (80 MHz) mit zwei Zeitbasen, bestückt mit Type 81A Adapter und Type 1A1 Dual-Trace Einschub.' },
+      { id: 8, name: 'Type 547 Oszilloskop', manufacturer: 'Tektronix', year: 'ca. 1964–1972', category: 'Oszilloskope', serial: '-', description: 'Klassisches 50-MHz-Röhrenoszilloskop mit extrem scharfer Bildröhre, Alternativ-Zeitbasis und Type CA Dual-Trace Einschub.' },
+      { id: 9, name: 'Type 543A Oszilloskop', manufacturer: 'Tektronix', year: 'ca. 1958–1963', category: 'Oszilloskope', serial: 'S/N 003954', description: 'Robustes 30-MHz-Röhrenoszilloskop auf originalem Scope-Mobile (202-1/202-2), bestückt mit Type G Differenzial-Vorverstärker.' },
+      { id: 10, name: 'Type Z Plug-In Unit', manufacturer: 'Tektronix', year: 'ca. 1960–1965', category: 'Zubehör & Einschübe', serial: '-', description: 'Kalibrierter Differenzial-Komparator (Vergleichsspannung bis 100 V) zum Herauszoomen kleiner Signaländerungen.' },
+      { id: 11, name: 'Type O Operational Amplifier Plug-In', manufacturer: 'Tektronix', year: 'ca. 1960–1966', category: 'Zubehör & Einschübe', serial: '-', description: 'Seltener Operationsverstärker-Einschub für Analogrechen-Funktionen, Integration und Differentiation.' },
+      { id: 12, name: 'FSG 957/II Bildmustergenerator', manufacturer: 'Nordmende', year: 'ca. 1955–1960er', category: 'Signalgeneratoren', serial: '-', description: 'Fernseh-Service-Generator mit Testmustern (Schachbrett, Gitter, Balken) und 800-Hz-Tonträger für Kanal I, II & ZF.' },
+      { id: 13, name: 'FSG 957 Bildmustergenerator', manufacturer: 'Nordmende', year: 'ca. Mitte 1950er', category: 'Signalgeneratoren', serial: '-', description: 'Vorgängermodell des FSG 957/II zur Prüfung und zum Abgleich historischer Schwarzweiß-Fernseher.' },
+      { id: 14, name: 'Model 904 AC-Voltmeter (Property of IBM)', manufacturer: 'Weston (USA)', year: 'ca. 1940er–1950er', category: 'Analoge & Digitale Messgeräte', serial: '-', description: 'Tragbares Wechselspannungs-Voltmeter im Bakelit-Gehäuse (15–450 V AC) mit historischem Aufdruck „PROPERTY OF IBM“.' },
+      { id: 15, name: 'PM 5121 LF-Generator', manufacturer: 'Philips', year: 'ca. 1960er Jahre', category: 'Signalgeneratoren', serial: '-', description: 'Niederfrequenz-Generator (1 Hz bis 100 kHz, 600 Ω) mit großer Rundskala für Audio- und Filtertests.' },
+      { id: 16, name: 'Model 555 Oszilloskop', manufacturer: 'Ultron Elektronik GmbH, München', year: 'ca. 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Kompaktes, tragbares Einkanal-Oszilloskop mit runder Bildröhre und Eichspannungs-Ausgang.' },
+      { id: 17, name: 'Model 5510 Oszilloskop', manufacturer: 'Ultron Elektronik GmbH, München', year: 'ca. 1970er Jahre', category: 'Oszilloskope', serial: '-', description: 'Handliches Service-Oszilloskop mit rechteckiger Bildröhre, direkter Triggerung und Kalibrator.' },
+      { id: 18, name: 'GM5659 Oszilloskop', manufacturer: 'Philips', year: 'ca. 1953–1958', category: 'Oszilloskope', serial: 'Nr. 00009', description: 'Frühes Service-Oszilloskop im Hammerschlag-Gehäuse mit runder Bildröhre und schwarzer Frontplatte.' },
+      { id: 19, name: 'SRG 389 Sinus-Rechteck-Generator', manufacturer: 'Nordmende electronics', year: 'ca. 1960er–1970er', category: 'Signalgeneratoren', serial: '-', description: 'Präziser NF-Generator für Sinus- und Rechtecksignale mit wählbarer Impedanz (50–600 Ω) und Batterie-/Netzbetrieb.' },
+      { id: 20, name: 'GM 2887 Bildmustergenerator', manufacturer: 'Philips', year: 'ca. 1953–1957', category: 'Signalgeneratoren', serial: '-', description: 'Historischer Fernseh-Testbildgenerator für Schwarzweiß-Geräte (Video- und HF-Ausgang).' },
+      { id: 21, name: 'Type 549 Storage Oscilloscope', manufacturer: 'Tektronix', year: 'ca. 1965–1972', category: 'Oszilloskope', serial: '-', description: 'Analoges 30-MHz-Speicheroszilloskop mit zweigeteiltem Speicherbildschirm, bestückt mit Type 1A1 Einschub.' },
+      { id: 22, name: 'Type K Plug-In Unit', manufacturer: 'Tektronix', year: 'ca. 1957–1964', category: 'Zubehör & Einschübe', serial: 'S/N 100816', description: 'Klassischer Fast-Rise Einkanal-Vorverstärker (DC–30 MHz, 12 ns Anstiegszeit).' },
+      { id: 23, name: 'Type 555 Dual-Beam Oscilloscope', manufacturer: 'Tektronix', year: 'ca. 1959–1966', category: 'Oszilloskope', serial: 'S/N 010405', description: 'Echtes Zweistrahl-Flaggschiff mit über 100 Röhren, separatem Netzteil, Type 21A/22A Zeitbasen und Type 1A4 4-Kanal-Einschub.' },
+      { id: 24, name: 'Type D Plug-In Unit', manufacturer: 'Tektronix', year: 'ca. 1960er', category: 'Zubehör & Einschübe', serial: '-', description: 'Hochempfindlicher Differenzial-Vorverstärker (1 mV–50 V/cm) für schwache NF- und Sensorsignale.' },
+      { id: 25, name: 'Stabilock 4040 Funkmessplatz', manufacturer: 'Solartron Schlumberger', year: 'ca. Ende 1970er / 1980er', category: 'HF- & Frequenzmesstechnik', serial: '-', description: 'Kompakter Funkmessplatz (0,4–960 MHz) zum Prüfen von Funkgeräten inklusive Autotest-Funktion.' },
+      { id: 26, name: 'Solarscope CD 1014.2', manufacturer: 'Solartron', year: 'ca. 1960–1964', category: 'Oszilloskope', serial: '-', description: 'Britischer Doppelstrahl-Klassiker mit deutscher Frontbeschriftung für Labor und Service.' },
+      { id: 27, name: 'Oscilloscope Model TO-3', manufacturer: 'Tech', year: 'ca. 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Hochformatiges Vintage-Serviceoszilloskop mit roten Akzentknöpfen und TV-H-Ablenkung.' },
+      { id: 28, name: 'PCO Impuls-/Video-Oszilloskop', manufacturer: 'Fernseh GmbH, Darmstadt', year: 'ca. 1950er Jahre', category: 'Oszilloskope', serial: '-', description: 'Historisches Studio- und Kontrolloszilloskop (5 MHz) zur Prüfung von Videosignalen und Bildimpulsen.' },
+      { id: 29, name: 'GM 5666 Oszilloskop', manufacturer: 'Philips', year: 'ca. 1955–1960', category: 'Oszilloskope', serial: '-', description: 'Solides Röhrenoszilloskop mit aufklappbarer Abschirmhaube und schwarzer Frontplatte.' },
+      { id: 30, name: 'Kapazitätsmeßgerät Type KRH (M 0735)', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1940er / frühe 1950er', category: 'Bauteil-Messtechnik', serial: '-', description: 'Frühes Resonanz-Kapazitätsmessgerät (0–0,4 µF, ±1 %) mit großer Feinskala und Resonanzanzeige.' },
+      { id: 31, name: 'Digivolt 05', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1969–1973', category: 'Analoge & Digitale Messgeräte', serial: '-', description: 'Frühes Tisch-Digitalmultimeter mit leuchtender roter Nixie-Röhren-Anzeige (V und Ω).' },
+      { id: 32, name: 'Netzgerät DNG 530', manufacturer: 'Gustav Guth Ing., Salach', year: 'ca. 1960er / 1970er', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Doppel-Labornetzgerät (0–500 V / 500 mA sowie 0–30 V / 2 A) mit vier Analoginstrumenten.' },
+      { id: 33, name: 'T922R Oszilloskop', manufacturer: 'Tektronix', year: 'ca. 1975–1981', category: 'Oszilloskope', serial: '-', description: 'Kompaktes 2-Kanal-Analogoszilloskop (15 MHz) in 19-Zoll-Rackmount-Ausführung.' },
+      { id: 34, name: 'EMS Power Supply', manufacturer: 'Electronic Measurements Inc.', year: 'ca. 1980er–1990er', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Programmierbares 19-Zoll-Schaltnetzteil (1 HE) mit Digitalanzeigen für Spannung und Strom.' },
+      { id: 35, name: 'Multimeter UM-11', manufacturer: 'Unbekannt', year: 'ca. 1970er / 1980er', category: 'Analoge & Digitale Messgeräte', serial: 'S/N 250298', description: 'Analoges Vielfachmessgerät mit Spiegelskala, Überlastschutz und Messbereichen bis 1500 V / 15 A.' },
+      { id: 36, name: 'Gleichstrom-Milliamperemeter (mA=)', manufacturer: 'Unbekannt (deutsch)', year: 'ca. 1940er / 1950er', category: 'Analoge & Digitale Messgeräte', serial: '-', description: 'Klassisches Bakelit-Strommessgerät mit umschaltbaren Bereichen (5 bis 500 mA).' },
+      { id: 37, name: 'Gould 550 Digital Storage Oscilloscope', manufacturer: 'Gould', year: 'ca. 1990er Jahre', category: 'Oszilloskope', serial: '-', description: '4-Kanal-Digital-Speicheroszilloskop mit Auto-Setup, Cursor-Messung und Hold-all-Funktion.' },
+      { id: 38, name: 'MS5/U150F FM/AM-Meßsender', manufacturer: 'Dipl.-Ing. H.-G. Neuwirth, Hannover', year: 'ca. 1950er / frühe 1960er', category: 'Signalgeneratoren', serial: '-', description: 'Präziser FM/AM-Messsender bis in den UKW-Bereich (135–150 MHz) mit 1-MHz-Eichquarz.' },
+      { id: 39, name: 'PM 3050 Oszilloskop', manufacturer: 'Philips', year: 'ca. 1986–1992', category: 'Oszilloskope', serial: '-', description: 'Modernes 60-MHz-Analogoszilloskop mit Tipptasten, LCD-Statusanzeige und Auto-Set.' },
+      { id: 40, name: 'Type 190A Constant-Amplitude Signal Generator', manufacturer: 'Tektronix', year: 'ca. 1954–1961', category: 'Signalgeneratoren', serial: '-', description: 'Konstantamplituden-Signalgenerator (350 kHz–50 MHz) zum Kalibrieren von Oszilloskop-Bandbreiten.' },
+      { id: 41, name: 'Astatischer Spannungsmesser', manufacturer: 'AEG, Berlin', year: '1938 (04.05.1938)', category: 'Analoge & Digitale Messgeräte', serial: 'Nr. 1839969', description: 'Vorkriegs-Präzisionsinstrument im Bakelit-Gehäuse für Gleich- und Wechselspannung (130–650 V).' },
+      { id: 42, name: 'Konstanter (2× 18 V / 1 A)', manufacturer: 'Gossen, Erlangen', year: 'ca. 1970er / 1980er', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Kompakter Doppel-Konstanter mit zwei unabhängigen oder symmetrischen Ausgängen.' },
+      { id: 43, name: 'Labornetzgerät TS2U 30/5', manufacturer: 'Schroff', year: 'ca. 1970er Jahre', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Analoges Labornetzgerät (0–35 V / 0–5 A) mit Grob-/Feineinstellung.' },
+      { id: 44, name: 'PM 5770 Pulse Generator', manufacturer: 'Philips', year: 'ca. 1970er Jahre', category: 'Signalgeneratoren', serial: '-', description: 'Schneller Impulsgenerator (1 Hz–100 MHz, 50 Ω) mit einstellbaren Flanken und Verzögerung.' },
+      { id: 45, name: 'L-Meßgerät LARU 610', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1940er / frühe 1950er', category: 'Bauteil-Messtechnik', serial: 'FNr. M1282/106', description: 'Seltenes Induktivitäts-Messgerät (0,1 µH bis 1 H) mit roter Schnellklemmvorrichtung.' },
+      { id: 46, name: 'Dekadenwiderstand (4-dekadig)', manufacturer: 'Unbekannt (deutsch)', year: 'ca. 1930er–1950er', category: 'Bauteil-Messtechnik', serial: '-', description: 'Vierstufige Widerstandsdekade (0–9.999 Ω in 1-Ω-Schritten) im schwarzen Lackgehäuse.' },
+      { id: 47, name: 'Stell-Trenntransformator ST 1020', manufacturer: 'Unbekannt (Neuberger-Instrumente)', year: 'ca. 1960er / 1970er', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Werkstatt-Trenntrafo (220 V fest, 120–250 V regelbar) plus Kleinspannungen bis 24 V~ / 12 V=.' },
+      { id: 48, name: 'Trenn-Stelltrafo LTS 602', manufacturer: 'Unbekannt (deutsch)', year: 'ca. 1970er / 1980er', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Kompakter Trenn-Stelltransformator (0–250 V / max. 1,6 A) mit V- und A-Anzeige.' },
+      { id: 49, name: 'Leistungs-Mess-Sender Type SMLM (BN 4105)', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1953–1960er', category: 'Signalgeneratoren', serial: 'FNr. 1277/16', description: 'Massiver Leistungs-Mess-Sender (30–300 MHz) mit AM-Modulation und großer Trommelskala.' },
+      { id: 50, name: 'Type 555 Dual-Beam Oscilloscope (Frühe Kräusellack-Ausführung)', manufacturer: 'Tektronix, Inc. (Vertrieb: Rohde & Schwarz)', year: 'ca. 1959–1960', category: 'Oszilloskope', serial: 'Scope-Mobile 202-2, Model C, Nr. 351', description: 'Besonders frühes Exemplar des Zweistrahl-Flaggschiffs Type 555 noch im ursprünglichen fein gekräuselten Lack (Kräusellack statt späterem Huckellack) mit blauen Leder-Tragegriffen und Rohde & Schwarz Vertriebs-GmbH-Schild. Bestückung: Type 21A & 22A Zeitbasen, Type 1A1 Dual-Trace und Type K Fast-Rise Einschub.' },
+      { id: 51, name: 'Präzisions-Wattmeter (Leistungsmesser „M-Lab 7/41“)', manufacturer: 'Siemens', year: 'ca. 1940er / 1950er Jahre', category: 'Analoge & Digitale Messgeräte', serial: 'M-Lab 7/41', description: 'Klassisches, sehr präzises elektrodynamisches Wattmeter im schwarzen Bakelit-Gehäuse mit umschaltbaren Strompfaden (0,5 A / 1 A) und Spannungspfaden (90 V / 180 V, bis 1000 Ω / 6000 Ω) für genaue Leistungsmessungen bei cos φ = 1 und cos φ = 0,5.' },
+      { id: 52, name: 'Signal Generator SMS 2 (0,1–520 MHz)', manufacturer: 'Rohde & Schwarz, München', year: 'ca. 1980er Jahre', category: 'Signalgeneratoren', serial: 'Typ-Nr. 372.2019.24', description: 'Kompakter, hochpräziser Synthesizer-Signalgenerator für 0,1 bis 520 MHz mit roter LED-Digitalanzeige, Zehnertastatur und fein gestufter Pegelregelung (0,03 µV bis 1 V an 50 Ω). Interne/externe AM- und FM-Modulation (400 Hz / 1 kHz).' },
+      { id: 53, name: 'Nordmende UHW 967 – UHF-Wobbler (2 Exemplare)', manufacturer: 'Nordmende', year: 'ca. 1960er Jahre', category: 'Signalgeneratoren', serial: '2 Exemplare', description: 'Gleich zweimal in der Sammlung vertreten: klassischer UHF-Wobbler für 430 bis 800 MHz (Z = 60 Ω) mit einstellbarem Wobbelhub (0–50 MHz), eingebautem Markengeber und fein gestuftem Ausgangsabschwächer bis 90 dB.' },
+      { id: 54, name: 'Nordmende UW 958 – Universal-Wobbler & Markengenerator (2 Exemplare)', manufacturer: 'Nordmende', year: 'ca. Ende 1950er / Anfang 1960er', category: 'Signalgeneratoren', serial: '2 Exemplare', description: 'Übersichtlicher Universal-Wobbler mit Markengenerator für 5 bis 230 MHz, beleuchteter mehrfarbiger Bogenskala, eingebautem 5,5-MHz-Quarz (Ton-ZF) und 800-Hz-AM-Modulation.' },
+      { id: 55, name: 'Nordmende UTO 964 – Universal-Trigger-Oszillograf', manufacturer: 'Nordmende', year: 'ca. 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Handliches, getriggertes Service-Oszilloskop mit zwei umschaltbaren Y-Eingängen (Y1 / Y2), geeichtem Spannungsmessbereich (0,03 bis 10 V/cm), Zeitmaßstab (0,2 ms bis 10 µs/cm) und 10-facher Dehnung.' },
+      { id: 56, name: 'Nordmende UO 963 – Universal-Oszillograf (hellgrau)', manufacturer: 'Nordmende', year: 'ca. 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Kompaktes Schwestermodell im hellgrau-blauen Hammerschlagdesign mit Y-Verstärker (0,02 bis 10 V/cm), Kontrollspannung (60 mVss) und übersichtlicher X-Ablenkung (Hz bis kHz).' },
+      { id: 57, name: 'Nordmende UO 963 – Universal-Oszillograf (schwarz/elfenbein)', manufacturer: 'Nordmende', year: 'ca. späte 1950er Jahre', category: 'Oszilloskope', serial: '-', description: 'Besonders schöne frühe Ausführung des klassischen Nordmende-Service-Oszilloskops mit schwarzer Frontplatte, elfenbeinfarbenen Drehknöpfen und der Beschriftung „Flutlicht“ für die Skalenbeleuchtung.' },
+      { id: 58, name: 'FHT 111F Ratemeter', manufacturer: 'Frieseke & Hoepfner, Erlangen', year: 'ca. 1970er Jahre', category: 'Strahlungsmesstechnik', serial: '-', description: 'Professionelles Labor-Impulsratemeter aus der FHT-111-Serie mit Messbereichen von 10² bis 10⁶ IPM, wählbaren Dämpfungskonstanten (1–300 s), Betriebsarten (GM, XE, DZ für α/β-Messung) und Alarmfunktion.' },
+      { id: 59, name: 'GM 2884 – Service Oscillator (Prüfsender)', manufacturer: 'Philips (Made in Holland)', year: 'ca. 1948–1955', category: 'Signalgeneratoren', serial: '-', description: 'Klassischer HF-Prüfsender für Radio-Werkstätten mit großer runder Frequenzskala. Deckt Lang-, Mittel- und Kurzwelle bis ca. 25 MHz ab, mit regelbarem HF-/LF-Ausgang zum Abgleich von Röhrenradios.' },
+      { id: 60, name: 'Präzisions-Amperemeter (Nr. 1321060)', manufacturer: 'Hartmann & Braun (H&B), Frankfurt am Main', year: 'ca. 1940er / 1950er Jahre', category: 'Analoge & Digitale Messgeräte', serial: 'Nr. 1321060', description: 'Tragbares Präzisions-Strommessgerät im schwarzen Bakelit-Gehäuse mit Spiegelskala (Genauigkeitsklasse 0,5) für Gleich- und Wechselstrom (Doppelskala 0–5 A / 0–20 A).' },
+      { id: 61, name: 'Deutscher Kleinempfänger DKE 38 (Volksempfänger)', manufacturer: 'Gemeinschaftsproduktion der deutschen Radioindustrie', year: '1938–1944', category: 'Rundfunktechnik', serial: '-', description: 'Historisches Röhrenradio im schwarzen Bakelit-Gehäuse mit originalem Textilkabel und Bakelit-Stecker. Einkreis-Empfänger für Mittel- und Langwelle mit Reichssender-Skala.' },
+      { id: 62, name: 'PHYWE 07600 – 5 kV~ Hochspannungs-Transformator', manufacturer: 'PHYWE, Göttingen', year: 'ca. 1960er / 1970er Jahre', category: 'Stromversorgung & Netzteile', serial: 'Typ-Nr. 07600', description: 'Im typisch blauen Hammerschlaglack gehaltenes 5-kV-Wechselspannungs-Gerät für Physikdemonstrationen, Schul-/Uni-Labore sowie Isolations- und Funkenstreckenversuche mit zwei tief versenkten Hochspannungsbuchsen.' },
+      { id: 63, name: 'RFT / TPW – Service-Oszillograf (EO 1/71 bzw. EO-Serie)', manufacturer: 'VEB TPW Thalheim / RFT, DDR', year: 'ca. späte 1950er / 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Robustes DDR-Service-Oszilloskop mit runder Bildröhre und schwarzer Frontplatte. Kippgenerator bis 400 kHz, Y-/X-Abschwächer (bis 1:1000 / 1:300) und 50-Hz-Direktsynchronisation.' },
+      { id: 64, name: 'RFT / TPW – NF-Oszilloskop', manufacturer: 'VEB TPW Thalheim / RFT, DDR', year: 'ca. späte 1950er / 1960er Jahre', category: 'Oszilloskope', serial: '-', description: 'Schwestermodell für die Niederfrequenz-Messtechnik (Kippfrequenz 0,1 Hz bis 5 kHz) mit hoher Eingangsempfindlichkeit von 50 mV/cm im Y-Zweig.' },
+      { id: 65, name: 'Voltcraft 7202 – Sweep / Function Generator', manufacturer: 'Voltcraft (Conrad Electronic)', year: 'ca. 1990er / frühe 2000er Jahre', category: 'Signalgeneratoren', serial: '-', description: 'Funktions- und Wobbelgenerator mit 6-stelligem LED-Frequenzzähler (intern/extern), Sinus/Dreieck/Rechteck in 7 Bereichen (1 Hz bis 2 MHz), TTL/CMOS-Ausgang, DC-Offset, SYM, 20-dB-Abschwächer und VCF-Eingang.' },
+      { id: 66, name: 'Doppel-Labornetzgerät (0–30 V / 2× 1 A, „Highscreen“)', manufacturer: 'Deutsche Kleinserie / Laborbau', year: 'ca. 1970er Jahre', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Symmetrisches Doppel-Labornetzgerät (+/0 und 0/-) mit zwei großen Analog-Amperemetern (je 0–1 A), präzisem 10-Gang-Wendelpotentiometer mit digitaler Ziffernanzeige und umschaltbaren Bereichen (20 V / 30 V).' },
+      { id: 67, name: 'Miniatur-Oszillograf „Oszi 40“ (8-teilige Sammlung)', manufacturer: 'VEB TPW Thalheim / RFT, DDR', year: 'ca. 1960er / 1970er Jahre', category: 'Oszilloskope', serial: '8 Exemplare', description: 'Einzigartiges Ensemble aus acht originalen DDR-Miniatur-Oszillografen „Oszi 40“ mit runder Kathodenstrahlröhre, Bananenbuchsen für Eingang und Fremdsynchronisation sowie sichtbaren Material- und Knopf-Varianten der Nachkriegs- und DDR-Produktion.' },
+      { id: 68, name: 'NWU – Netzanschlußgerät mit Gleichstromheizung', manufacturer: 'Dr. Rohde & Dr. Schwarz, München 9', year: 'ca. 1930er / frühe 1940er Jahre', category: 'Stromversorgung & Netzteile', serial: '-', description: 'Seltenes, sehr frühes Universal-Netzanschlussgerät mit umschaltbarer Gleichstromheizung (2 V, 4/6 V), Wechselstromheizung (4 V~, 2× 6,3 V~), Gittervorspannungen (-14 V / -70 V), Anodenspannungen (+70 V, +210 V, regelbar 0…140 V) und rundem Analog-Voltmeter.' },
+      { id: 69, name: 'Model 2002 – Sweep Generator (HF-Wobbelgenerator)', manufacturer: 'Wavetek Indiana Inc., USA', year: 'ca. 1970er / frühe 1980er Jahre', category: 'Signalgeneratoren', serial: '-', description: 'Professioneller RF-Sweep-Generator mit vier Frequenzbändern (bis ca. 2,5 GHz), Start-/Stop- und Center-Sweep, Harmonic Markers (1/10/50/100 MHz), DEMOD in, X/Y-Ausgängen und Ausgangspegelsteller (+10 bis -60 dBm).' },
+      { id: 70, name: 'GM 2886 – FM-Frequenzmodulator / Wobbelzusatz', manufacturer: 'Philips', year: 'ca. 1950er Jahre', category: 'Signalgeneratoren', serial: '-', description: 'Klassischer FM-Wobbelzusatz im grauen Hammerschlaggehäuse mit schwarzer Frontplatte und zentraler Frequenzhub-Skala (-25 bis +25 kc/s).' },
+      { id: 71, name: '5245L Electronic Counter (mit Plug-In 5253B)', manufacturer: 'Hewlett-Packard (HP)', year: 'ca. 1960er Jahre', category: 'HF- & Frequenzmesstechnik', serial: '-', description: 'Universal-Frequenzzähler mit markanter Nixie-Röhren-Anzeigefront, bestückt mit dem Frequency Converter Plug-In 5253B (50–500 MHz), umschaltbarer Zeitbasis und analogem Tuning-Meter.' },
+      { id: 72, name: 'Historischer Kleinempfänger (Bakelit, marmoriert)', manufacturer: 'Deutsche Rundfunkindustrie', year: 'ca. 1930er Jahre', category: 'Rundfunktechnik', serial: '-', description: 'Kompaktes, marmoriertes Bakelit-Röhrenradio im quadratischen Design mit runder Lautsprecherbespannung, zentraler Skala und zwei vorderseitigen Drehknöpfen.' },
+      { id: 73, name: 'Gasdurchfluss-Proportionalzähler / Kontaminationsmonitor', manufacturer: 'Herfurth GmbH, Hamburg', year: 'ca. 1960er / 1970er Jahre', category: 'Strahlungsmesstechnik', serial: '-', description: 'Professionelles Strahlungsmessgerät mit eingebauter Gasversorgung („Vorsicht brennbares Gas“), Betriebsarten α, α+β und G.M., 6-stufigem Messbereich (1× bis 10⁵), akustischer Anzeige und externer Zählsonde.' },
+      { id: 74, name: 'FHT 111A – Ratemeter / α-β-Monitor', manufacturer: 'Frieseke & Hoepfner, Erlangen', year: 'ca. 1960er / 1970er Jahre', category: 'Strahlungsmesstechnik', serial: '-', description: 'Kompaktes Labor-Ratemeter als α-β-Monitor mit umschaltbarer Dämpfung (2–25 s), Grenzwertsteller (% v. E.) und Hochspannungswahl für β/GM, α, α+β und α-Luft.' }
+    ];
+
+    let activeCategory = 'Alle';
+    let searchQuery = '';
+
+    const categoryFiltersEl = document.getElementById('categoryFilters');
+    const exhibitGridEl = document.getElementById('exhibitGrid');
+    const emptyStateEl = document.getElementById('emptyState');
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const totalCountTextEl = document.getElementById('totalCountText');
+    const totalCountBadgeEl = document.getElementById('totalCountBadge');
+
+    const detailModalEl = document.getElementById('detailModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalCategoryEl = document.getElementById('modalCategory');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalManufacturerEl = document.getElementById('modalManufacturer');
+    const modalYearEl = document.getElementById('modalYear');
+    const modalSerialEl = document.getElementById('modalSerial');
+    const modalDescriptionEl = document.getElementById('modalDescription');
+    const modalImageFilenameEl = document.getElementById('modalImageFilename');
+    const modalFilenameTextEl = document.getElementById('modalFilenameText');
+    const modalHintFileEl = document.getElementById('modalHintFile');
+    const modalIconContainerEl = document.getElementById('modalIconContainer');
+    const modalPhotoEl = document.getElementById('modalPhoto');
+    const modalPlaceholderEl = document.getElementById('modalPlaceholder');
+    const modalPhotoInputEl = document.getElementById('modalPhotoInput');
+    const modalDeletePhotoBtn = document.getElementById('modalDeletePhotoBtn');
+
+    let currentModalItem = null;
+    const savedPhotos = new Map(); // id -> dataURL
+
+    // IndexedDB für dauerhafte lokale Speicherung der hochgeladenen Fotos
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('MessgeraeteMuseumFotos', 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore('photos');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllSavedPhotos() {
+      try {
+        const db = await openPhotoDB();
+        const tx = db.transaction('photos', 'readonly');
+        const store = tx.objectStore('photos');
+        await new Promise((resolve) => {
+          const req = store.openCursor();
+          req.onsuccess = () => {
+            const cursor = req.result;
+            if (cursor) {
+              savedPhotos.set(Number(cursor.key), cursor.value);
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        });
+      } catch (err) {
+        console.warn('IndexedDB nicht verfügbar:', err);
+      }
+    }
+
+    async function savePhoto(id, dataUrl) {
+      savedPhotos.set(id, dataUrl);
+      try {
+        const db = await openPhotoDB();
+        const tx = db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').put(dataUrl, id);
+      } catch (err) {
+        console.warn('Speichern in IndexedDB fehlgeschlagen:', err);
+      }
+    }
+
+    async function deletePhoto(id) {
+      savedPhotos.delete(id);
+      try {
+        const db = await openPhotoDB();
+        const tx = db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').delete(id);
+      } catch (err) {
+        console.warn('Löschen aus IndexedDB fehlgeschlagen:', err);
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getImageFilename(id) {
+      return `bild_${String(id).padStart(2, '0')}.jpg`;
+    }
+
+    function getRetroIcon(category, sizeClass = 'w-14 h-14') {
+      if (category === 'Oszilloskope') {
+        return `
+          <svg class="${sizeClass} text-brass-400" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="58" height="40" rx="4" stroke-opacity="0.9"/>
+            <rect x="8" y="9" width="32" height="24" rx="2" fill="currentColor" fill-opacity="0.1"/>
+            <path d="M10 21h5l3-8 5 16 4-11 3 3h8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="49" cy="14" r="3"/>
+            <circle cx="49" cy="24" r="3"/>
+            <circle cx="49" cy="34" r="2"/>
+            <line x1="8" y1="38" x2="40" y2="38" stroke-opacity="0.5"/>
+          </svg>`;
+      }
+      if (category === 'Analoge & Digitale Messgeräte') {
+        return `
+          <svg class="${sizeClass} text-brass-400" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="10" y="3" width="44" height="42" rx="4"/>
+            <rect x="15" y="8" width="34" height="17" rx="2" fill="currentColor" fill-opacity="0.1"/>
+            <path d="M20 21a12 12 0 0124 0" stroke-opacity="0.6"/>
+            <line x1="32" y1="22" x2="39" y2="12" stroke-linecap="round"/>
+            <circle cx="32" cy="34" r="6"/>
+            <line x1="32" y1="29" x2="35" y2="34"/>
+          </svg>`;
+      }
+      return `
+        <svg class="${sizeClass} text-brass-400" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="6" width="56" height="36" rx="4"/>
+          <circle cx="24" cy="24" r="11" fill="currentColor" fill-opacity="0.1"/>
+          <line x1="24" y1="24" x2="31" y2="17" stroke-linecap="round"/>
+          <circle cx="48" cy="18" r="4"/>
+          <circle cx="48" cy="30" r="4"/>
+          <line x1="12" y1="12" x2="14" y2="14"/>
+          <line x1="36" y1="12" x2="34" y2="14"/>
+        </svg>`;
+    }
+
+    function renderCategoryFilters() {
+      categoryFiltersEl.innerHTML = '';
+      categories.forEach(cat => {
+        const isActive = cat === activeCategory;
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-slatex-900 text-brass-400 border border-slatex-900 shadow-sm transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-stone-700 border border-stone-300 hover:border-brass-500 hover:text-slatex-900 transition';
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderCategoryFilters();
+          renderExhibits();
+        });
+        categoryFiltersEl.appendChild(btn);
+      });
+    }
+
+    function renderExhibits() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = exhibits.filter(item => {
+        const matchesCat = activeCategory === 'Alle' || item.category === activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          item.name.toLowerCase().includes(q) ||
+          item.manufacturer.toLowerCase().includes(q) ||
+          item.year.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.serial.toLowerCase().includes(q)
+        );
+      });
+
+      visibleCountEl.textContent = filtered.length;
+      exhibitGridEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+      emptyStateEl.classList.add('hidden');
+
+      filtered.forEach(item => {
+        const savedSrc = savedPhotos.get(item.id);
+        const fallbackFile = getImageFilename(item.id);
+        const imgSrc = savedSrc || fallbackFile;
+        const card = document.createElement('article');
+        card.className =
+          'group bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-xl hover:border-brass-500/60 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer';
+        card.innerHTML = `
+          <div class="relative h-40 bg-slatex-900 flex flex-col items-center justify-center border-b-2 border-brass-500/70 group-hover:bg-slatex-800 transition-colors overflow-hidden">
+            <img
+              src="${imgSrc}"
+              alt="${item.name}"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden flex flex-col items-center justify-center">
+              ${getRetroIcon(item.category, 'w-12 h-12')}
+              <span class="mt-2 text-[10px] uppercase tracking-widest text-stone-400 font-medium">
+                Foto folgt
+              </span>
+            </div>
+            <span class="absolute top-2.5 left-3 text-[10px] font-mono text-stone-200 bg-slatex-900/75 px-1.5 py-0.5 rounded">
+              #${String(item.id).padStart(2, '0')}
+            </span>
+            <span class="absolute top-2.5 right-3 text-[10px] font-medium px-2 py-0.5 rounded bg-slatex-900/80 text-brass-400 border border-brass-500/30">
+              ${item.year}
+            </span>
+            <label class="card-upload-btn absolute bottom-2 right-2 cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slatex-900/85 hover:bg-brass-500 text-stone-200 hover:text-slatex-900 text-[10px] font-semibold border border-slatex-600 transition shadow" title="Foto für dieses Gerät wählen">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Foto
+              <input type="file" accept="image/*" class="hidden card-file-input" />
+            </label>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="mb-2">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-brass-100 text-brass-600">
+                ${item.category}
+              </span>
+            </div>
+            <h2 class="text-base font-bold text-slatex-900 group-hover:text-brass-600 transition-colors leading-snug">
+              ${item.name}
+            </h2>
+            <p class="text-xs text-stone-500 mt-1 font-medium">
+              ${item.manufacturer}
+            </p>
+            <p class="text-xs text-slate-600 mt-2.5 line-clamp-3 leading-relaxed flex-1">
+              ${item.description}
+            </p>
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-medium text-brass-600">
+              <span>Details ansehen</span>
+              <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+        `;
+        const uploadLabel = card.querySelector('.card-upload-btn');
+        const fileInput = card.querySelector('.card-file-input');
+        uploadLabel.addEventListener('click', (e) => e.stopPropagation());
+        fileInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const dataUrl = await readFileAsDataUrl(file);
+          await savePhoto(item.id, dataUrl);
+          renderExhibits();
+        });
+
+        card.addEventListener('click', () => openModal(item));
+        exhibitGridEl.appendChild(card);
+      });
+    }
+
+    function updateModalPhoto(item) {
+      const savedSrc = savedPhotos.get(item.id);
+      const filename = getImageFilename(item.id);
+      modalPhotoEl.onerror = () => {
+        modalPhotoEl.classList.add('hidden');
+        modalPlaceholderEl.classList.remove('hidden');
+      };
+      modalPhotoEl.onload = () => {
+        modalPhotoEl.classList.remove('hidden');
+        modalPlaceholderEl.classList.add('hidden');
+      };
+      modalPhotoEl.src = savedSrc || filename;
+      modalPhotoEl.alt = item.name;
+      modalDeletePhotoBtn.classList.toggle('hidden', !savedSrc);
+    }
+
+    function openModal(item) {
+      currentModalItem = item;
+      const filename = getImageFilename(item.id);
+      modalCategoryEl.textContent = item.category;
+      modalTitleEl.textContent = item.name;
+      modalManufacturerEl.textContent = item.manufacturer;
+      modalYearEl.textContent = item.year;
+      modalSerialEl.textContent = item.serial && item.serial !== '-' ? item.serial : 'Keine Angabe';
+      modalDescriptionEl.textContent = item.description;
+      modalImageFilenameEl.textContent = filename;
+      modalFilenameTextEl.textContent = filename;
+      modalHintFileEl.textContent = filename;
+      modalIconContainerEl.innerHTML = getRetroIcon(item.category, 'w-16 h-16');
+      updateModalPhoto(item);
+
+      detailModalEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      detailModalEl.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    searchInputEl.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderExhibits();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInputEl.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInputEl.focus();
+      renderExhibits();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchInputEl.value = '';
+      searchQuery = '';
+      activeCategory = 'Alle';
+      clearSearchBtn.classList.add('hidden');
+      renderCategoryFilters();
+      renderExhibits();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    detailModalEl.addEventListener('click', e => {
+      if (e.target === detailModalEl) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !detailModalEl.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    modalPhotoInputEl.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentModalItem) return;
+      const dataUrl = await readFileAsDataUrl(file);
+      await savePhoto(currentModalItem.id, dataUrl);
+      updateModalPhoto(currentModalItem);
+      renderExhibits();
+      modalPhotoInputEl.value = '';
+    });
+
+    modalDeletePhotoBtn.addEventListener('click', async () => {
+      if (!currentModalItem) return;
+      await deletePhoto(currentModalItem.id);
+      updateModalPhoto(currentModalItem);
+      renderExhibits();
+    });
+
+    totalCountBadgeEl.textContent = exhibits.length;
+    totalCountTextEl.textContent = exhibits.length;
+    renderCategoryFilters();
+    loadAllSavedPhotos().then(() => renderExhibits());
+  </script>
+</body>
+</html>
