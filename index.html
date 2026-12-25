@@ -84,12 +84,18 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
+    .archive-bg {
+      background-color: #ebe6dc;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, #fbf9f4 0%, #f1ece2 52%, #e3ddd0 100%);
+      background-attachment: fixed;
+    }
     .modal-backdrop { backdrop-filter: blur(4px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-[#f4f3ef] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="archive-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
   <!-- Upload-Status Toast -->
   <div id="uploadToast" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm bg-slatex-900 text-stone-100 border border-brass-500/70 rounded-xl shadow-2xl px-4 py-3 text-xs sm:text-sm flex items-center gap-3">
@@ -149,7 +155,7 @@
   </header>
 
   <!-- Such- und Filterleiste -->
-  <section class="sticky top-0 z-30 bg-[#f4f3ef]/95 backdrop-blur-md border-b border-stone-300/80 shadow-sm">
+  <section class="sticky top-0 z-30 bg-[#f3eee4]/92 backdrop-blur-md border-b border-stone-300/90 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
       <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <div class="relative flex-1 max-w-xl">
@@ -289,7 +295,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>
-            Um später das Originalfoto anzuzeigen, speichere dein Bild einfach als <strong id="modalHintFile" class="font-mono text-slatex-900">bild_01.jpg</strong> im selben Ordner wie diese Webseite (oder passe den Pfad in <code>getImageFilename()</code> an).
+            Exponat aus der privaten Sammlung – Archivbild in Vorbereitung. <span id="modalHintFile" class="sr-only">bild_01.jpg</span>
           </span>
         </div>
       </div>
@@ -435,6 +441,9 @@
       { id: 73, name: 'Gasdurchfluss-Proportionalzähler / Kontaminationsmonitor', manufacturer: 'Herfurth GmbH, Hamburg', year: 'ca. 1960er / 1970er Jahre', category: 'Strahlungsmesstechnik', serial: '-', description: 'Professionelles Strahlungsmessgerät mit eingebauter Gasversorgung („Vorsicht brennbares Gas“), Betriebsarten α, α+β und G.M., 6-stufigem Messbereich (1× bis 10⁵), akustischer Anzeige und externer Zählsonde.' },
       { id: 74, name: 'FHT 111A – Ratemeter / α-β-Monitor', manufacturer: 'Frieseke & Hoepfner, Erlangen', year: 'ca. 1960er / 1970er Jahre', category: 'Strahlungsmesstechnik', serial: '-', description: 'Kompaktes Labor-Ratemeter als α-β-Monitor mit umschaltbarer Dämpfung (2–25 s), Grenzwertsteller (% v. E.) und Hochspannungswahl für β/GM, α, α+β und α-Luft.' }
   ,
+      { id: 75, name: 'Elektronischer Zähler / Zeit- & Frequenzmesser', manufacturer: 'PHYWE, Göttingen', year: 'ca. 1960er / 1970er Jahre', category: 'HF- & Frequenzmesstechnik', serial: 'Inventar-Nr. 143', description: 'Digitaler Laborzähler mit Glimm-/Röhrenanzeige (Imp/s, kHz) im blauen Hammerschlaggehäuse für Impulszählung, Frequenz- und Zeitmessung (Torbasis 10^-2 bis 10^5, Tor auf/zu, Start/Stop, Add. und Null).' },
+      { id: 76, name: 'GM 2308 – RC-Generator (LF/HF-Messsender)', manufacturer: 'Philips (Standard Elektrik Lorenz AG / Lorenz Werk Pforzheim)', year: 'ca. 1950er / 1960er Jahre', category: 'Signalgeneratoren', serial: 'Inv. Nr. (teilweise unleserlich)', description: 'Präziser Niederfrequenz-/RC-Messsender mit zwei großen Feinskalen (Hz und kHz), umschaltbaren Ausgangsimpedanzen (50 Ω, 250 Ω, 600 Ω, 10000 Ω, 90 V ASYM), Pegelsteller (Vo Volt) und Multiplikatorstufen.' },
+      { id: 77, name: '475 Oscilloscope (200 MHz)', manufacturer: 'Tektronix, Inc.', year: 'ca. 1970er / 1980er Jahre', category: 'Oszilloskope', serial: 'S/N 700118', description: 'Tragbares Zweikanal-Analogoszilloskop (200 MHz) mit verzögerter Zeitbasis (A und B Time/Div), Trigger-Holdoff, Kalibrator (1 kHz / 300 mV), Beam Finder sowie X10- und Invert-Funktionen.' },
       { id: 75, name: 'Elektronischer Zähler / Zeit- & Frequenzmesser', manufacturer: 'PHYWE, Göttingen', year: 'ca. 1960er / 1970er Jahre', category: 'HF- & Frequenzmesstechnik', serial: 'Inventar-Nr. 143', description: 'Digitaler Laborzähler mit Glimm-/Röhrenanzeige (Imp/s, kHz) im blauen Hammerschlaggehäuse für Impulszählung, Frequenz- und Zeitmessung (Torbasis 10^-2 bis 10^5, Tor auf/zu, Start/Stop, Add. und Null).' },
       { id: 76, name: 'GM 2308 – RC-Generator (LF/HF-Messsender)', manufacturer: 'Philips (Standard Elektrik Lorenz AG / Lorenz Werk Pforzheim)', year: 'ca. 1950er / 1960er Jahre', category: 'Signalgeneratoren', serial: 'Inv. Nr. (teilweise unleserlich)', description: 'Präziser Niederfrequenz-/RC-Messsender mit zwei großen Feinskalen (Hz und kHz), umschaltbaren Ausgangsimpedanzen (50 Ω, 250 Ω, 600 Ω, 10000 Ω, 90 V ASYM), Pegelsteller (Vo Volt) und Multiplikatorstufen.' },
       { id: 77, name: '475 Oscilloscope (200 MHz)', manufacturer: 'Tektronix, Inc.', year: 'ca. 1970er / 1980er Jahre', category: 'Oszilloskope', serial: 'S/N 700118', description: 'Tragbares Zweikanal-Analogoszilloskop (200 MHz) mit verzögerter Zeitbasis (A und B Time/Div), Trigger-Holdoff, Kalibrator (1 kHz / 300 mV), Beam Finder sowie X10- und Invert-Funktionen.' }
