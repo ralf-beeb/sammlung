@@ -219,7 +219,7 @@
 
       <div class="p-6 space-y-6">
         <div class="w-full h-64 rounded-xl bg-slatex-900 flex flex-col items-center justify-center border border-stone-200 relative overflow-hidden">
-          <img id="modalPhoto" class="hidden w-full h-full object-contain bg-slatex-900" alt="" />
+          <img id="modalPhoto" class="hidden w-full h-full object-contain bg-slatex-900 cursor-zoom-in" title="Klicken zum Vergrößern" alt="" />
           <div id="modalPlaceholder" class="flex flex-col items-center justify-center">
             <div id="modalIconContainer" class="opacity-90"></div>
             <span class="mt-3 text-xs font-medium uppercase tracking-widest text-brass-400/90">Foto folgt</span>
@@ -322,6 +322,31 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Bild-Zoom / Vollbild-Lightbox -->
+  <div
+    id="imageLightbox"
+    class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/90 modal-backdrop cursor-zoom-out"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Vergrößerte Bildansicht"
+  >
+    <button
+      id="closeLightboxBtn"
+      type="button"
+      aria-label="Vollbild schließen"
+      class="absolute top-4 right-4 p-2.5 rounded-full bg-slatex-800/90 text-stone-200 hover:text-white hover:bg-slatex-700 border border-stone-600 transition cursor-pointer"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <img
+      id="lightboxImg"
+      class="max-w-full max-h-[92vh] object-contain rounded-lg shadow-2xl border border-stone-700"
+      alt=""
+    />
   </div>
 
   <script>
@@ -470,6 +495,10 @@
     const modalPlaceholderEl = document.getElementById('modalPlaceholder');
     const modalPhotoInputEl = document.getElementById('modalPhotoInput');
     const modalDeletePhotoBtn = document.getElementById('modalDeletePhotoBtn');
+
+    const imageLightboxEl = document.getElementById('imageLightbox');
+    const lightboxImgEl = document.getElementById('lightboxImg');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
 
     let currentModalItem = null;
     const savedPhotos = new Map();
@@ -636,7 +665,8 @@
             <img
               src="${imgSrc}"
               alt="${item.name}"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover cursor-zoom-in"
+              title="Klicken zum Vergrößern"
               loading="lazy"
               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
             />
@@ -694,6 +724,16 @@
           e.target.value = '';
         });
 
+        const cardImg = card.querySelector('img');
+        cardImg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (cardImg.classList.contains('hidden') || !cardImg.complete || cardImg.naturalWidth === 0) {
+            openModal(item);
+            return;
+          }
+          openLightbox(cardImg.currentSrc || cardImg.src, item.name);
+        });
+
         card.addEventListener('click', () => openModal(item));
         exhibitGridEl.appendChild(card);
       });
@@ -739,6 +779,19 @@
       document.body.style.overflow = '';
     }
 
+    function openLightbox(src, alt = 'Vergrößerte Ansicht') {
+      const targetSrc = src || (!modalPhotoEl.classList.contains('hidden') ? modalPhotoEl.src : '');
+      if (!targetSrc) return;
+      lightboxImgEl.src = targetSrc;
+      lightboxImgEl.alt = alt || modalPhotoEl.alt || 'Vergrößerte Ansicht';
+      imageLightboxEl.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      imageLightboxEl.classList.add('hidden');
+      lightboxImgEl.src = '';
+    }
+
     searchInputEl.addEventListener('input', e => {
       searchQuery = e.target.value;
       clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
@@ -766,8 +819,18 @@
     detailModalEl.addEventListener('click', e => {
       if (e.target === detailModalEl) closeModal();
     });
+
+    modalPhotoEl.addEventListener('click', () => openLightbox(modalPhotoEl.src, modalPhotoEl.alt));
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    imageLightboxEl.addEventListener('click', (e) => {
+      if (e.target === imageLightboxEl) closeLightbox();
+    });
+
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !detailModalEl.classList.contains('hidden')) {
+      if (e.key !== 'Escape') return;
+      if (!imageLightboxEl.classList.contains('hidden')) {
+        closeLightbox();
+      } else if (!detailModalEl.classList.contains('hidden')) {
         closeModal();
       }
     });
